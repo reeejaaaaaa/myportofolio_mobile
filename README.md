@@ -13,119 +13,63 @@ Aplikasi portofolio pribadi berbasis Flutter. Pada Tugas 7, aplikasi menampilkan
 ```text
 lib/
 ├── main.dart
-└── menu.dart
+├── screens/
+│   ├── menu.dart
+│   ├── project_form.dart
+│   └── education_form.dart
+└── widgets/
+    ├── left_drawer.dart
+    └── project_card.dart
 ```
 
-### Tugas 7
+## Tugas 8
 
-1. **Apa yang dimaksud dengan widget tree dan bagaimana hubungan parent–child bekerja?**
+1. `Navigator.push()` digunakan untuk menambahkan halaman baru ke navigation stack tanpa menghapus halaman sebelumnya. Karena itu, pengguna masih dapat kembali ke halaman sebelumnya menggunakan tombol back. Pada aplikasi ini, `Navigator.push()` digunakan ketika membuka halaman Tambah Edukasi dari kartu aksi maupun drawer.
 
-   Widget tree adalah struktur hierarkis widget yang membentuk antarmuka Flutter. Sebuah widget dapat memiliki widget anak melalui properti seperti `child` atau `children`.
+   `Navigator.pushReplacement()` digunakan untuk mengganti halaman yang sedang aktif dengan halaman baru. Halaman sebelumnya akan dihapus dari navigation stack sehingga tidak menjadi tujuan ketika tombol back ditekan. Pada aplikasi ini, opsi Home pada drawer menggunakan `Navigator.pushReplacement()` untuk membawa pengguna kembali ke halaman utama.
 
-   Parent memberikan konfigurasi dan batasan layout kepada child. Child menentukan ukurannya berdasarkan batasan tersebut, kemudian parent menentukan posisi child. Karena widget tersusun dalam pohon, perubahan pada suatu bagian dapat menyebabkan Flutter membangun ulang bagian terkait.
+   `Navigator.pop()` digunakan untuk menutup halaman atau route yang sedang aktif dan kembali ke route sebelumnya. Selain itu, `Navigator.pop()` juga digunakan untuk menutup drawer sebelum melakukan navigasi, serta menutup `AlertDialog` ketika tombol OK ditekan.
 
-2. **Widget apa saja yang digunakan dan apa fungsinya?**
+2. `Scaffold`, `AppBar`, dan `Drawer` membantu menjaga struktur setiap halaman tetap konsisten. `Scaffold` menjadi kerangka utama halaman, `AppBar` menyediakan bagian header di atas, sedangkan `Drawer` menyediakan menu navigasi yang dapat digunakan kembali di beberapa halaman.
 
-   Widget yang digunakan secara eksplisit dalam kode aplikasi:
+   Pada aplikasi ini, halaman utama, halaman Add Project, dan halaman Tambah Edukasi sama-sama menggunakan `Scaffold`. Komponen `LeftDrawer` juga digunakan kembali sehingga isi menu navigasi tidak perlu ditulis ulang pada setiap halaman.
 
-   | Widget | Fungsi |
-   | --- | --- |
-   | `MyApp` | Widget buatan sendiri yang mengatur aplikasi dan tema. |
-   | `MaterialApp` | Menyediakan konfigurasi aplikasi berbasis Material Design. |
-   | `MyHomePage` | Widget buatan sendiri yang menyusun halaman utama. |
-   | `Scaffold` | Menyediakan struktur halaman, termasuk app bar dan body. |
-   | `AppBar` | Menampilkan judul pada bagian atas halaman. |
-   | `SingleChildScrollView` | Memungkinkan isi halaman digulir secara vertikal. |
-   | `Center` | Memusatkan child dalam ruang yang tersedia. |
-   | `ConstrainedBox` | Membatasi lebar konten utama hingga 960 piksel logis. |
-   | `Column` | Menyusun beberapa widget secara vertikal. |
-   | `Text` | Menampilkan judul, identitas, label, dan pesan. |
-   | `SizedBox` | Memberikan jarak atau menentukan lebar kartu. |
-   | `LayoutBuilder` | Membuat layout berdasarkan batasan ukuran dari parent. |
-   | `Wrap` | Menyusun kartu dengan jarak antaritem dan antarbaris. |
-   | `InfoCard` | Widget reusable untuk menampilkan judul dan nilai identitas. |
-   | `Card` | Memberikan tampilan kartu pada informasi identitas. |
-   | `Padding` | Memberikan ruang di sekitar konten. |
-   | `ItemCard` | Widget reusable untuk menampilkan menu interaktif. |
-   | `Material` | Menyediakan permukaan berwarna untuk kartu dan efek tinta. |
-   | `InkWell` | Menangani tap serta efek hover dan sentuh. |
-   | `Icon` | Menampilkan ikon setiap menu. |
-   | `SnackBar` | Menampilkan umpan balik singkat setelah kartu ditekan. |
+   Salah satu contoh konsistensi warna tema adalah penggunaan `Theme.of(context).colorScheme.primary` pada `AppBar` halaman utama dan `AppBar` halaman Tambah Edukasi. Dengan mengambil warna dari tema aplikasi, tampilan antarhalaman menjadi lebih seragam dan perubahan warna tema dapat diterapkan dengan lebih mudah.
 
-    Semua widget buatan sendiri pada aplikasi ini menggunakan `StatelessWidget`.
+3. Tata letak formulir dibuat secara vertikal menggunakan `Column` karena setiap input lebih mudah dibaca dan diisi jika disusun dari atas ke bawah. `Padding` digunakan untuk memberi ruang di tepi halaman agar form tidak menempel pada sisi layar, sedangkan `SizedBox` digunakan untuk memberi jarak antarinput agar tampilannya lebih rapi dan mudah digunakan.
 
-   `ItemHomepage` bukan widget, melainkan model data. `ThemeData`, `ColorScheme`, `TextStyle`, dan `BoxConstraints` merupakan objek konfigurasi, bukan widget. `ScaffoldMessenger.of(context)` digunakan untuk mengakses pengelola SnackBar yang tersedia pada pohon widget aplikasi.
+   Form juga dibungkus dengan `SingleChildScrollView` agar seluruh input dan tombol Simpan tetap dapat dijangkau saat ruang layar terbatas, misalnya ketika aplikasi dibuka pada layar ponsel atau ketika keyboard sedang tampil. Dengan demikian, pengguna masih dapat menggulir halaman ke bagian bawah tanpa ada field atau tombol yang terpotong.
 
-3. **Apa fungsi MaterialApp dan mengapa umum digunakan sebagai root widget?**
+4. `GlobalKey<FormState>` digunakan untuk mengakses state dari widget `Form`. Melalui key tersebut, aplikasi dapat memanggil `validate()` ketika tombol Simpan ditekan. `validate()` kemudian menjalankan seluruh fungsi `validator` pada setiap field di dalam form. Jika semua validator mengembalikan `null`, data dianggap valid dan dialog ringkasan akan ditampilkan.
 
-   `MaterialApp` menyediakan konfigurasi utama untuk aplikasi yang menggunakan Material Design, seperti tema, halaman awal, navigasi, dan dukungan lokalisasi. Widget ini juga menyediakan infrastruktur yang dibutuhkan berbagai komponen Material.
+   Pada aplikasi ini, salah satu contoh input yang ditolak adalah nama institusi yang kosong atau hanya berisi spasi. Hal tersebut diperiksa menggunakan `value.trim().isEmpty`. Selain itu, tanggal selesai juga ditolak jika lebih awal daripada tanggal mulai.
 
-   Pada aplikasi ini, `MaterialApp` menentukan judul aplikasi, menyembunyikan banner debug, mengatur tema warna, dan menjadikan `MyHomePage` sebagai halaman awal melalui properti `home`.
+   Pemilihan jenis input atau keyboard yang sesuai hanya membantu pengguna memasukkan data dengan lebih nyaman, tetapi tidak menjamin data tersebut benar. Karena itu, validasi tetap diperlukan untuk memastikan isi form sesuai aturan sebelum diproses.
 
-   `MaterialApp` umum diletakkan dekat akar widget tree agar konfigurasi tersebut dapat digunakan oleh halaman-halaman di bawahnya. Pada kode saya, widget yang diberikan kepada `runApp()` adalah `MyApp`, lalu `MyApp` mengembalikan `MaterialApp`.
+## AI Disclosure 
 
-4. **Apa perbedaan StatelessWidget dan StatefulWidget?**
+Saya menggunakan ChatGPT sebagai alat bantu untuk memahami instruksi Tugas 8, merencanakan struktur halaman formulir baru, memahami navigasi Flutter, serta melakukan pengecekan terhadap implementasi yang saya kerjakan.
 
-   `StatelessWidget` tidak memiliki objek State untuk menyimpan perubahan state lokal. Tampilannya ditentukan oleh konfigurasi yang diterima dan informasi dari widget di atasnya. StatelessWidget tetap dapat dibangun ulang ketika konfigurasi atau dependensinya berubah.
+### Bantuan AI mencakup:
 
-   `StatefulWidget` memiliki objek `State` yang dapat menyimpan data selama widget tersebut berada pada widget tree. Ketika data lokal berubah dan memengaruhi tampilan, `setState()` dapat digunakan untuk meminta pembaruan tampilan.
+- Penjelasan checklist Tugas 8 dan fitur yang perlu ditambahkan.
+- Saran untuk membuat halaman formulir Edukasi sebagai halaman baru.
+- Panduan pembuatan form menggunakan `StatefulWidget`, `Form`, dan `GlobalKey<FormState>`.
+- Penjelasan penggunaan `TextFormField`, `showDatePicker()`, dan validasi input.
+- Panduan penggunaan `Navigator.push()`, `Navigator.pushReplacement()`, dan `Navigator.pop()`.
+- Panduan penambahan kartu Tambah Edukasi pada halaman utama dan opsi Add Education pada drawer.
 
-   StatelessWidget cocok untuk kartu informasi, label, atau halaman dengan konfigurasi tetap. StatefulWidget cocok untuk penghitung, pilihan checkbox, form dengan state lokal, atau tampilan yang berubah berdasarkan interaksi pengguna.
-
-   `MyHomePage`, `InfoCard`, dan `ItemCard` menggunakan StatelessWidget karena tidak menyimpan state lokal yang berubah. Menampilkan SnackBar tidak mengharuskan ItemCard menjadi StatefulWidget, karena SnackBar dikelola melalui ScaffoldMessenger.
-
-5. **Apa itu BuildContext dan bagaimana penggunaannya dalam build?**
-
-   `BuildContext` merupakan antarmuka yang menunjukkan lokasi sebuah widget dalam widget tree. Context memungkinkan widget mencari informasi atau layanan dari ancestor yang sesuai.
-
-   Parameter `context` pada `build(BuildContext context)` dapat digunakan saat menyusun widget anak. Pada aplikasi ini:
-
-   - `Theme.of(context)` mengambil tema untuk menentukan warna AppBar.
-   - `ScaffoldMessenger.of(context)` mengambil pengelola SnackBar untuk menampilkan pesan ketika kartu ditekan.
-
-   Posisi context penting. Sebuah context hanya dapat menemukan ancestor yang berada di atas lokasinya, sehingga pemanggilan seperti `Theme.of(context)` dan `ScaffoldMessenger.of(context)` harus dilakukan dari lokasi yang sesuai dalam widget tree.
-
-   Pada LayoutBuilder, ukuran ruang diperoleh melalui parameter `constraints`. Parameter ini digunakan untuk menentukan apakah kartu ditampilkan dalam tiga kolom atau satu kolom.
-
-6. **Apa perbedaan hot reload, hot restart, dan full restart?**
-
-   Hot reload memasukkan perubahan kode Dart ke aplikasi yang sedang berjalan dan membangun ulang widget tree sambil mempertahankan state yang ada. Cara ini cocok untuk perubahan tampilan seperti teks, warna, padding, dan susunan widget. Hot reload tidak menjalankan ulang `main()` atau `initState()`.
-
-   Hot restart memulai ulang aplikasi Dart dan menghapus state sebelumnya. Proses ini menjalankan ulang `main()` dan inisialisasi state. Hot restart diperlukan ketika perubahan perlu diterapkan sejak inisialisasi atau perubahan struktur tertentu tidak dapat diterapkan melalui hot reload, misalnya mengubah widget antara StatelessWidget dan StatefulWidget.
-
-   Full restart berarti menghentikan lalu menjalankan aplikasi kembali. Cara ini diperlukan untuk perubahan yang membutuhkan proses build atau inisialisasi platform, seperti perubahan kode native Android/iOS atau konfigurasi plugin tertentu.
-
-   Pada terminal Flutter:
-
-   - `r`: hot reload.
-   - `R`: hot restart.
-   - `q`: menghentikan aplikasi.
-
-   Setelah aplikasi dihentikan, `flutter run -d chrome` dapat digunakan untuk menjalankannya kembali.
-
-## AI Disclosure
-
-Saya menggunakan ChatGPT sebagai alat bantu untuk memahami instruksi, merencanakan tampilan, memperoleh contoh kode, dan melakukan debugging.
-
-Bantuan AI mencakup:
-
-- Penjelasan pemisahan `main.dart` dan `menu.dart`.
-- Contoh kode halaman utama, model ItemHomepage, InfoCard, dan ItemCard.
-- Saran layout responsif serta warna tombol yang berbeda.
-- Penjelasan error akibat deklarasi kelas yang terduplikasi.
-- Panduan pengecekan aplikasi dan penyusunan draf README.
-
-Saya mengetik dan menerapkan kode pada proyek lokal, mengirimkan kode ketika mengalami kebingungan, serta menjalankan aplikasi untuk memeriksa hasilnya.
+Saya tetap melakukan perubahan kode secara manual satu per satu pada proyek, menjalankan aplikasi di Chrome, dan menguji langsung setiap fitur yang telah ditambahkan.
 
 ### Ringkasan Proses Prompting
 
-1. Meminta penjelasan checklist Tugas 7 dan ide tampilan yang relevan.
-2. Meminta contoh kode beserta lokasi file yang perlu diganti, dengan implementasi dilakukan sendiri.
-3. Mengirimkan kode untuk memeriksa penyebab error dan memahami alasan penghapusan kode lama.
-4. Meminta panduan pengujian serta dokumentasi.
+1. Memberikan spesifikasi lengkap Tugas 8 dan meminta bantuan untuk menentukan bagian kode yang perlu ditambahkan.
+2. Meminta panduan secara bertahap agar setiap perubahan kode dapat saya tulis dan pahami sendiri.
+3. Meminta bantuan membuat halaman form Edukasi beserta input institusi, jurusan, tanggal mulai, tanggal selesai, dan deskripsi.
+4. Meminta penjelasan cara menghubungkan halaman tersebut dengan kartu pada halaman utama dan drawer.
 
 ### Evaluasi dan Keterbatasan
 
-Contoh kode dari AI tetap perlu disesuaikan dengan keadaan proyek. Saat menggabungkan kode, deklarasi kelas lama sempat tertinggal sehingga terjadi duplikasi. Setelah ditinjau, bagian lama dihapus dan struktur file dirapikan.
+Kode dan saran dari AI tetap perlu diperiksa dan disesuaikan dengan kondisi proyek. Saya tidak langsung menyalin seluruh implementasi sekaligus, tetapi menerapkannya secara bertahap agar dapat memahami fungsi setiap bagian kode.
 
-AI tidak menjalankan proyek Flutter lokal dalam proses pendampingan ini. Karena itu, pemeriksaan melalui `flutter analyze` dan percobaan langsung di Chrome tetap diperlukan. Pengujian manual tersebut juga belum menggantikan pengujian otomatis untuk seluruh kemungkinan ukuran layar dan interaksi.
+Pengujian akhir tetap dilakukan secara manual dengan menjalankan aplikasi di Chrome. Saya menguji navigasi dari kartu dan drawer, validasi input kosong, validasi urutan tanggal, dialog ringkasan, serta tombol kembali. Saya juga menjalankan `flutter analyze` untuk memastikan tidak terdapat masalah pada kode sebelum melakukan commit dan push ke GitHub.

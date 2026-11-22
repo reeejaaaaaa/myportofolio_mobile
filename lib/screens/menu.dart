@@ -24,6 +24,8 @@ class MyHomePage extends StatelessWidget {
       Icons.add_circle_outline_rounded,
       Color(0xFF15803D),
     ),
+
+    ItemHomepage('Tambah Edukasi', Icons.school_outlined, Color(0xFF7C3AED)),
     ItemHomepage('Logout', Icons.logout_rounded, Color(0xFFB91C1C)),
   ];
 
