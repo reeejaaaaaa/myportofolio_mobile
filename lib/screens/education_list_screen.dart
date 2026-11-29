@@ -4,6 +4,8 @@ import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/screens/education_detail_screen.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 class EducationListScreen extends StatefulWidget {
   const EducationListScreen({super.key});
@@ -36,6 +38,23 @@ class _EducationListScreenState extends State<EducationListScreen> {
     }
   }
 
+  Future<void> _addEducation() async {
+    final allowed = await ensureLoggedIn(context);
+
+    if (!mounted || !allowed) {
+      return;
+    }
+
+    final created = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => const EducationFormPage()),
+    );
+
+    if (mounted && created == true) {
+      await _refreshEducations();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,6 +72,11 @@ class _EducationListScreenState extends State<EducationListScreen> {
       ),
 
       drawer: const LeftDrawer(),
+
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addEducation,
+        child: const Icon(Icons.add),
+      ),
 
       body: FutureBuilder<List<Education>>(
         future: _educationFuture,

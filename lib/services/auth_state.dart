@@ -18,6 +18,11 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearSession() {
+    _token = null;
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     final current = _token;
 
