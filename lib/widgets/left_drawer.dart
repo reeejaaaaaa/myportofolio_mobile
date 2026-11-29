@@ -6,6 +6,7 @@ import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -72,16 +73,50 @@ class LeftDrawer extends StatelessWidget {
 
           ListTile(
             leading: const Icon(Icons.school_outlined),
-            title: const Text('Add Education'),
+            title: const Text('View Education'),
             onTap: () {
+              final pageContext = Scaffold.of(context).context;
+
               Navigator.pop(context);
 
               Navigator.push(
-                context,
+                pageContext,
+                MaterialPageRoute(
+                  builder: (context) => const EducationListScreen(),
+                ),
+              );
+            },
+          ),
+
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline),
+            title: const Text('Add Education'),
+            onTap: () async {
+              final pageContext = Scaffold.of(context).context;
+
+              Navigator.pop(context);
+
+              final allowed = await ensureLoggedIn(pageContext);
+
+              if (!allowed || !pageContext.mounted) {
+                return;
+              }
+
+              final created = await Navigator.push<bool>(
+                pageContext,
                 MaterialPageRoute(
                   builder: (context) => const EducationFormPage(),
                 ),
               );
+
+              if (created == true && pageContext.mounted) {
+                Navigator.pushReplacement(
+                  pageContext,
+                  MaterialPageRoute(
+                    builder: (context) => const EducationListScreen(),
+                  ),
+                );
+              }
             },
           ),
           if (!isLoggedIn)
